@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routy · Spielvorschau</title>
+<meta name="description" content="Probiere Routys Spielansicht mit Wegbuch, Wegweiser, Karte, Dungeons und Berufen direkt im Browser aus.">
+<meta property="og:title" content="Routy · Dein Tempo. Dein Weg.">
+<meta property="og:description" content="Erkunde das Wegbuch, probier den Wegweiser aus und richte deine Fenster ein. Alles läuft direkt im Browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://routy-team.github.io/routy-preview/preview-card-dusk.jpg">
+<meta property="og:image:alt" content="Routys Spielvorschau in einer nebligen Sumpflandschaft mit Wegweiser, Karte und Wegbuch">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="routy-icon.png">
+<style>
+  :root{color-scheme:dark;--base:#101418;--surface:#191f25;--edge:#323a43;--text:#eef0ec;--muted:#b0bac1;--brand:#efbc80;font:16px/1.5 system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--text);background:var(--base)}
+  button,input,select{font:inherit}
+  button,select{background:#212830;border:1px solid var(--edge);color:var(--text);border-radius:8px;cursor:pointer}
+  button{padding:7px 12px}
+  button:hover,select:hover{border-color:var(--accent,var(--brand))}
+  :focus-visible{outline:2px solid var(--accent,var(--brand));outline-offset:3px}
+  button[aria-pressed=true]{border-color:var(--accent,var(--brand));color:var(--accent,var(--brand));background:color-mix(in srgb,var(--accent,var(--brand)) 12%,#1b2025)}
+  button:disabled{opacity:.55;cursor:default}
+  .top{max-width:1680px;margin:auto;padding:21px clamp(16px,4vw,48px) 17px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .identity{display:flex;align-items:center;gap:12px}
+  .emblem{display:grid;place-items:center;width:40px;height:40px;background:#27221f;color:var(--brand);border:1px solid #64513d;border-radius:12px}
+  .emblem svg{width:24px}
+  .emblem img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:21px;letter-spacing:-.03em}
+  .sub{color:var(--muted);font-size:13px}
+  .preview-home{color:inherit;text-decoration:none}.preview-home:hover{color:var(--brand)}
+  .tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
+  .view-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-right:8px}
+  .layout-tools{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:0 1px 10px;font-size:13px}
+  .layout-tools .actions{display:flex;gap:6px;flex-wrap:wrap}
+  main{max-width:1680px;margin:auto;padding:0 clamp(16px,4vw,48px) 28px}
+  .stage{--accent:#a9c5e1;--stage-color:#252e33;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at 34% 10%,#38454a,#272c30 42%,#1b2227 83%);border:1px solid var(--edge);border-radius:17px;overflow:hidden}
+  .stage[data-offhand=true]{grid-template-columns:minmax(0,1fr) clamp(170px,24%,330px)}
+  .scene{display:flex;min-width:0;justify-content:center;align-items:flex-start;padding:clamp(12px,3vw,40px);min-height:660px}
+  .menu{width:min(100%,760px);background:var(--panel,#161d26);border:1px solid color-mix(in srgb,var(--accent) 32%,#303842);border-radius:14px;overflow:hidden;box-shadow:0 15px 65px #1119}
+  .stage[data-resolution="qhd"] .menu{max-width:720px}
+  .stage[data-resolution="4k"] .menu{max-width:680px}
+  .menu-header{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid #ffffff20;background:color-mix(in srgb,var(--accent) 7%,var(--panel,#161d26))}
+  .menu-header h2{color:var(--accent);font-size:22px;letter-spacing:-.025em}
+  .menu-header input{min-width:0;max-width:100%;width:210px;background:#15191fe0;color:var(--text);border:1px solid #ffffff33;border-radius:7px;padding:7px 10px;font-size:13px}
+  #content{padding:12px;display:grid;gap:7px;max-height:62vh;min-height:300px;overflow:auto;align-content:start}
+  details{border:1px solid #ffffff22;border-radius:9px;background:#0f141750}
+  summary{display:flex;align-items:center;gap:11px;padding:9px 10px;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋";margin-left:auto;color:var(--muted);font-size:14px}
+  details[open] summary::after{content:"−";color:var(--accent)}
+  summary strong{display:block;font-size:14px}
+  .symbol{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:7px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .symbol svg{width:19px;height:19px}
+  .inside{padding:2px 12px 12px;display:grid;gap:8px}
+  .bar,.tabs,.segments{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bar button,.segments button,.tabs button{font-size:12px}
+  .label{font-size:13px}
+  .line{display:flex;align-items:center;justify-content:space-between;gap:7px 14px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #ffffff14;font-size:13px}
+  .line:last-child{border-bottom:0}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+  input[type=range]{accent-color:var(--accent);width:min(170px,48vw)}
+  input[type=color]{width:40px;height:30px;background:transparent;border:1px solid #ffffff33;border-radius:5px;padding:2px}
+  .control{display:flex;align-items:center;gap:9px}
+  .control output{min-width:38px;text-align:right}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr));gap:5px}
+  .design{min-width:0;display:grid;gap:4px;padding:4px;font-size:11px;text-align:left;overflow-wrap:anywhere}
+  .swatch{display:flex;height:13px;gap:3px;padding:2px 4px;background:var(--card);border-radius:4px}
+  .swatch i{width:4px;border-radius:2px;background:var(--art)}
+  .swatch i:nth-child(2){height:3px;margin-top:3px;width:62%;opacity:.55}
+  .target-preview{padding:9px 11px;border:1px solid var(--color);border-radius:8px;background:color-mix(in srgb,var(--color) calc(var(--opacity)*.21%),#121820 calc(var(--opacity)*.79%));color:var(--text);font-size:13px;overflow-wrap:anywhere}
+  .target-preview[data-clear=true]{background:none;border-color:#ffffff20}
+  .target-preview strong{display:block;color:var(--color)}
+  .side{display:none;align-content:start;gap:10px;padding:20px 11px;border-left:1px solid #ffffff25;background:#0b0e11b5;min-width:0}
+  .stage[data-offhand=true] .side{display:grid}
+  .minimap{aspect-ratio:1.55;border:1px solid #67736a;border-radius:9px;overflow:hidden;background:#303e38}
+  .minimap svg{display:block;width:100%;height:100%}
+  .side h3{font-size:13px;color:var(--accent)}
+  .menu-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 15px;border-top:1px solid #ffffff20;font-size:12px}
+  .menu-footer output{color:var(--muted)}
+  #feedback{margin:10px 0 0;color:var(--muted);font-size:13px}
+  .menu[hidden], [hidden]{display:none!important}
+  @media(max-width:700px){.top{padding-bottom:12px}.stage[data-offhand=true]{grid-template-columns:minmax(0,1fr)}.stage[data-offhand=true] .side{border-left:0;border-top:1px solid #ffffff25;grid-template-columns:repeat(2,minmax(0,1fr))}.scene{min-height:0}#content{max-height:66vh}.menu-header input{width:100%}.stage[data-offhand=true] .side h3{grid-column:1/-1}}
+  @media(prefers-reduced-motion:no-preference){button{transition:border-color .15s,background .15s}}
+</style>
+<link rel="stylesheet" href="overlay.css">
+<script src="overlay.js" defer></script>
+<script src="layout.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="identity">
+    <span class="emblem"><img src="routy-icon.png" alt="" width="40" height="40"></span>
+    <div><h1><a class="preview-home" href="./" aria-label="Routy Startseite">Routy</a></h1><p class="sub">Dein Tempo. Dein Weg.</p></div>
+  </div>
+  <div class="tools" aria-label="Ansicht simulieren">
+    <nav class="view-tabs" aria-label="Vorschau wechseln">
+      <button type="button" data-preview-mode="game" aria-pressed="true">Spielansicht</button>
+      <button type="button" data-preview-mode="settings" aria-pressed="false">Einstellungen</button>
+    </nav>
+    <button type="button" data-resolution="fhd" aria-pressed="true" title="1920 × 1080">Full HD</button>
+    <button type="button" data-resolution="qhd" aria-pressed="false" title="2560 × 1440">2K</button>
+    <button type="button" data-resolution="4k" aria-pressed="false" title="3840 × 2160">4K</button>
+    <button type="button" id="offhand" aria-pressed="false">Offhand</button>
+    <button type="button" id="reset">Vorschau zurücksetzen</button>
+  </div>
+</header>
+<main>
+  <div class="layout-tools" id="layout-tools">
+    <div class="actions">
+      <button type="button" id="arrange" aria-pressed="false">Fenster verschieben</button>
+      <button type="button" id="reset-layout" hidden>Anordnung zurücksetzen</button>
+    </div>
+    <p class="sub" id="arrange-help" hidden>Am Griff ziehen, an der Ecke skalieren. Mit Tab und Pfeiltasten geht es auch.</p>
+  </div>
+  <section id="game-preview" class="game-preview" data-offhand="false" data-resolution="fhd" data-game-region="preview" aria-label="Routy Spielansicht">
+  <div class="game-stage" data-game-region="stage">
+    <div class="game-world" data-game-region="world">
+      <div class="game-location">
+        <span class="game-monitor-label">Hauptmonitor</span>
+        <strong>Marschen von Dustwallow</strong>
+      </div>
+      <div class="game-arrow" id="game-arrow" data-game-arrow data-game-window="arrow">
+        <button type="button" class="game-grip" data-game-grip aria-label="Wegweiser verschieben" title="Wegweiser verschieben"></button>
+        <span class="game-arrow-icon" aria-hidden="true"></span>
+        <div><strong id="game-arrow-target" data-game-text="arrow-title">Swamplight-Anwesen</strong>
+          <span id="game-arrow-distance" data-game-text="distance">184 m</span></div>
+        <small data-game-text="arrow-hint">Wegweiser</small>
+        <button type="button" class="game-resizer" data-game-resizer aria-label="Größe des Wegweisers ändern" title="Größe des Wegweisers ändern"></button>
+      </div>
+      <div class="game-target-marker" data-questie-marker aria-hidden="true">
+        <span>!</span>
+      </div>
+      <div class="game-chrome" aria-hidden="true">
+        <div class="game-chat-sample"><span>Gruppe</span> Wir treffen uns am Anleger.</div>
+        <div class="game-action-sample">
+          <div class="game-unit-sample"><strong>Druide</strong><i></i><i></i></div>
+          <div class="game-slots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <button type="button" class="game-path-test" data-game-action="walk">Ein Stück laufen</button>
+    </div>
+    <aside class="game-workspace game-side" data-game-region="side" aria-label="Karte, Wegbuch und aktive Quests">
+      <span class="game-workspace-label">Rechter Monitor · Offhand</span>
+      <section class="game-card game-map-card" data-game-window="map" aria-labelledby="game-map-title">
+        <header class="game-card-head"><button type="button" class="game-grip" data-game-grip aria-label="Gebietskarte verschieben" title="Gebietskarte verschieben"></button><h2 id="game-map-title">Gebietskarte</h2><span>Dustwallow</span></header>
+        <div id="game-map" class="game-map" data-game-map>
+          <svg class="game-map-art" viewBox="0 0 360 134" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#283f43" d="M0 0h360v134H0z"/>
+            <path fill="#4a5542" stroke="#718373" stroke-width="1" d="M0 0h251l-19 18-21 7 11 15-17 19-25-3-10 15 26 15 21-10 41 16 32-19 22 17-11 24-22 8-7 12H0z"/>
+            <path fill="#424e3d" stroke="#83917d" stroke-opacity=".48" d="M8 16 41 8l33 4 25 21-24 13-38-9-24 13zm64 80 20-26 24-23 23 3 22 13-13 25-35 16zm208-83 18-7 49 17 10 18-28 15-34-4-25-13z"/>
+            <path fill="none" stroke="#9ead89" stroke-opacity=".35" stroke-width="1" d="m9 72 38-17 33-1 14 9m35-56 12 13 40 14 24 2m10 78 21-28m58-58 32 7 17-4M7 111l52 3 14 12"/>
+            <path fill="none" stroke="#a19673" stroke-width="3" stroke-opacity=".57" d="M281 102 241 107 190 96 151 81 126 65 91 49 61 19M152 81 113 99 84 124"/>
+            <path id="game-map-route" data-game-route fill="none" stroke="var(--game-accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6" d="M134 98 151 81 126 65 91 49 61 19"/>
+            <circle cx="134" cy="98" r="4" fill="#d4f0ff" stroke="#233f45" stroke-width="2"/>
+          </svg>
+          <span class="game-map-quest" data-questie-marker title="Questie-Zielgebiet" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="game-map-quest second" data-questie-marker title="Questie-Questgeber" aria-hidden="true">!</span>
+          <button type="button" class="game-map-destination" data-game-destination="marsh" style="--map-x:25%;--map-y:36%" hidden>Swamplight-Anwesen</button>
+          <button type="button" class="game-map-destination" data-game-destination="theramore" style="--map-x:77%;--map-y:74%" hidden>Theramore</button>
+          <button type="button" class="game-map-destination" data-game-destination="cave" style="--map-x:64%;--map-y:25%" hidden>Höhleneingang</button>
+        </div>
+        <div class="game-map-legend"><span><i></i> Dein Standort</span><span><i></i> Routy-Weg</span><span data-questie-marker><i></i> Questie-Zielgebiet</span></div>
+        <button type="button" class="game-resizer" data-game-resizer aria-label="Größe der Karte ändern" title="Größe der Karte ändern"></button>
+      </section>
+      <section class="game-card game-guide" data-game-window="guide" aria-labelledby="game-guide-title">
+        <header class="game-card-head"><button type="button" class="game-grip" data-game-grip aria-label="Wegbuch verschieben" title="Wegbuch verschieben"></button><h2 id="game-guide-title">Wegbuch</h2><span id="game-guide-status" data-game-text="status">Route aktiv</span></header>
+        <nav class="game-guide-actions" aria-label="Wegbuch">
+          <button type="button" data-game-action="pause" aria-pressed="false"><span data-game-label>Pause</span></button>
+          <button type="button" data-game-action="dungeons">Dungeons</button>
+          <button type="button" data-game-action="waypoint" aria-pressed="false">Weg setzen</button>
+          <button type="button" data-game-action="professions">Berufe</button>
+          <button type="button" data-game-action="quests" aria-pressed="true" aria-controls="game-tracker">Quests</button>
+          <button type="button" data-game-action="menu">Menü</button>
+          <button type="button" data-game-action="services">Dienste</button>
+          <button type="button" data-game-action="search">Suche</button>
+          <button type="button" data-game-action="windows">Fenster</button>
+        </nav>
+        <div class="game-guide-body">
+          <p class="game-area" data-game-text="heading">Marschen von Dustwallow</p>
+          <h3 id="game-guide-step" data-game-text="step">Jarl braucht Augen</h3>
+          <p id="game-guide-detail" data-game-text="detail">Sammle unversehrte Spinnenaugen östlich vom Swamplight-Anwesen.</p>
+          <div class="game-guide-footer"><span id="game-guide-progress" data-game-text="progress">3 / 5 unversehrte Spinnenaugen</span><button type="button" data-game-action="skip">Überspringen</button></div>
+        </div>
+        <button type="button" class="game-resizer" data-game-resizer aria-label="Größe des Wegbuchs ändern" title="Größe des Wegbuchs ändern"></button>
+      </section>
+      <section class="game-card game-tracker" id="game-tracker" data-game-quests data-game-window="tracker" aria-labelledby="game-tracker-title">
+        <header class="game-card-head"><button type="button" class="game-grip" data-game-grip aria-label="Aktive Quests verschieben" title="Aktive Quests verschieben"></button><h2 id="game-tracker-title">Aktive Quests</h2><span>Questie</span></header>
+        <ul><li><strong>Jarl braucht Augen</strong><span>Unversehrtes Spinnenauge · 3/5</span></li>
+          <li><strong>Stinkies Flucht</strong><span>Bei Morgenstern abgeben</span></li></ul>
+        <button type="button" class="game-resizer" data-game-resizer aria-label="Größe der aktiven Quests ändern" title="Größe der aktiven Quests ändern"></button>
+      </section>
+    </aside>
+  </div>
+  <div class="game-demo-bar">
+    <button type="button" data-game-action="quest-share-demo" aria-haspopup="dialog">Questteilen testen</button>
+  </div>
+  <section class="game-panel" id="game-panel" data-game-panel data-game-window="panel" role="dialog" aria-labelledby="game-panel-title" hidden>
+    <header class="game-panel-head"><button type="button" class="game-grip" data-game-grip aria-label="Zusatzfenster verschieben" title="Zusatzfenster verschieben"></button><h2 id="game-panel-title"></h2><button type="button" data-game-action="close-panel" aria-label="Fenster schließen">Schließen</button></header>
+    <div class="game-panel-body" id="game-panel-body"></div>
+    <button type="button" class="game-resizer" data-game-resizer aria-label="Größe des Zusatzfensters ändern" title="Größe des Zusatzfensters ändern"></button>
+  </section>
+  <p id="game-live" class="game-live" data-game-live aria-live="polite"></p>
+</section>
+  <div class="stage" id="stage" data-resolution="fhd" data-offhand="false" hidden>
+    <div class="scene">
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <header class="menu-header">
+          <h2 id="menu-title">Einstellungen</h2>
+          <input type="search" id="search" placeholder="Einstellungen suchen" aria-label="Einstellungen suchen">
+        </header>
+        <div id="content"></div>
+        <footer class="menu-footer">
+          <output id="skin-label"></output>
+          <button type="button" id="close">Schließen</button>
+        </footer>
+      </section>
+      <button type="button" id="open" hidden>Routy-Menü öffnen</button>
+    </div>
+    <aside class="side" aria-label="Rechter Monitor">
+      <h3>Rechter Monitor</h3>
+      <div class="minimap" aria-hidden="true"><svg viewBox="0 0 210 135">
+        <path fill="#485249" d="M0 0h210v135H0z"/>
+        <path fill="#354743" stroke="#71827a" d="M-5 80 38 62l35 2 17 20 32 14 29-8 39-39 24-5v90H-5z"/>
+        <path fill="#536253" d="M13 18 42 5l37 9 10 23-19 13-27-6-20 8zm121 17 21-10 40 4-10 24-26 8-24-9z"/>
+        <path fill="none" stroke="#e5c48d" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" d="M41 109 68 108 88 90 111 75 119 49l24-12 25 6"/>
+        <circle cx="41" cy="109" r="5" fill="#b9ddf6" stroke="#131d21" stroke-width="2"/>
+        <circle cx="168" cy="43" r="4" fill="#e5c48d" stroke="#131d21" stroke-width="2"/>
+      </svg></div>
+      <div class="target-preview" id="side-preview"><strong>Aktive Quests</strong><span>Den Weg nach Theramore finden</span></div>
+    </aside>
+  </div>
+  <p id="feedback" aria-live="polite">Spielvorschau mit Beispieldaten. Optik und Positionen können im Spiel abweichen.</p>
+</main>
+<script>
+  "use strict";
+  const $ = (selector) => document.querySelector(selector);
+  const stage = $("#stage");
+  const gamePreview = $("#game-preview");
+  const content = $("#content");
+  const icons = {
+    route:"M3 17h6v-8h8m-3-3 3 3-3 3m-11 5v2",
+    arrow:"M10 1v18M1 10h18M10 5l5 5-5 5-5-5z",
+    look:"M2 3h16v14H2zm3 8h10m-9 3h6",
+    automation:"M2 6h16M2 14h16m-4-10v4m-8 4v4",
+    notices:"M3 2h14v13H3zm5 17h4m-2-14v4m0 2v1",
+    sounds:"M2 8v4m4-8v12m4-14v16m4-14v12m4-8v4",
+    setup:"M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 1h6m-6 4h6",
+    help:"M2 3h11M2 3v10m4-6h12v10H6zm6 2v5m-2-2h4"
+  };
+  const designs = [
+    ["Routy", [
+      ["Celestial","#aacce9","#263444"],["Obsidian Glass","#c1acdf","#302840"],["Folio","#e0bd8a","#403329"],
+      ["Tactical","#b8ccaa","#27392c"],["Halo Craft","#e1cc9a","#3e382a"],["Rosé Pine","#e5acc7","#3f2a40"],
+      ["Nord","#9dc2e2","#293849"],["Ember","#efa873","#483024"],["Mocha","#eab5aa","#403039"]
+    ]],
+    ["Klassen", [
+      ["Forest Druid","#edab77","#303a26"],["Krieger","#d5b393","#483226"],["Paladin","#f3abd0","#402639"],
+      ["Jäger","#b0d58f","#2a3828"],["Schurke","#ebd782","#3c3827"],["Priester","#e8e0db","#383942"],
+      ["Schamane","#93bbf2","#213449"],["Magier","#97e1f4","#243b45"],["Hexenmeister","#b9a4f0","#342a47"]
+    ]],
+    ["Spieloptik",[["WoW Forever","#dfc289","#39372d"],["Blizzard","#e2b573","#443523"],["Classic","#cdbf9e","#382e24"]]]
+  ];
+  const windows = [
+    ["guide","Questguide","Den Weg nach Theramore finden"],["tracker","Aktive Quests","Flugmeister ansprechen"],
+    ["picker","Routenauswahl","Zum nächsten Ziel"],["options","Einstellungen","Aussehen und Einrichtung"],
+    ["professions","Berufe","Lederverarbeitung · 185 / 225"],["dungeon","Dungeonkarte","Todesminen · Eingang"],
+    ["popup","Hinweise","Eine Quest ist in der Nähe"],["setup","Ersteinrichtung","Willkommen bei Routy"],
+    ["shopping","Einkaufsliste","Leinenstoff · 12"],["item","Questgegenstand","Gegenstand benutzen"]
+  ];
+  const storageKey="routy-menu-preview";
+  const fresh = () => ({design:designs[0][1][0],group:0,target:0,colors:{},choices:{},gallery:true,view:"game",resolution:"fhd",offhand:false});
+  let state = fresh();
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(storageKey));
+    if(saved) state={...state,...saved};
+  } catch {}
+  if (new URLSearchParams(location.search).get("demo")==="questteilen") state.view="game";
+  function save() {
+    try { sessionStorage.setItem(storageKey,JSON.stringify(state)); } catch {}
+  }
+  function viewport() {
+    for (const screen of [stage,gamePreview]) {
+      screen.dataset.resolution=state.resolution;
+      screen.dataset.offhand=state.offhand;
+    }
+    gamePreview.hidden=state.view!=="game";
+    $("#layout-tools").hidden=gamePreview.hidden;
+    stage.hidden=!gamePreview.hidden;
+    if (gamePreview.hidden) window.RoutyGameLayout?.setArranging(false);
+    $("#offhand").setAttribute("aria-pressed",state.offhand);
+    for (const button of document.querySelectorAll("[data-preview-mode]")) {
+      button.setAttribute("aria-pressed",button.dataset.previewMode===state.view);
+    }
+    for (const button of document.querySelectorAll(".tools [data-resolution]")) {
+      button.setAttribute("aria-pressed",button.dataset.resolution===state.resolution);
+    }
+  }
+  const topics = [
+    ["route","Route & Spielweise","Tempo, Dungeons und Einkäufe", () => select("Spielweise",["Entspannt","Zügig","Abwechslungsreich"]) + check("Dungeonquests vorbereiten",true) + check("Einkäufe im Auktionshaus",false) + check("Begleitquests einplanen",true)],
+    ["arrow","Weg finden","Pfeil, Karte und Reisewege", () => select("Reisewege",["Sicher","Direkt","Abkürzungen"]) + check("Richtungspfeil",true) + check("Flugpunkte auf der Karte",true)],
+    ["look","Aussehen","Designs, Fenster und Schrift", appearance],
+    ["automation","Automatisieren","Questannahme, Questabgabe und Flüge", () => check("Quests automatisch annehmen",true) + check("Quests automatisch abgeben",true) + check("Nur Quests aus der aktuellen Route",true) + check("Flüge automatisch auswählen",false)],
+    ["notices","Hinweise","Stufenaufstieg, Dungeons und Warnungen", () => check("Hinweis beim Stufenaufstieg",true) + check("Auf Klassenquests hinweisen",true) + check("Nahe Gelegenheiten anzeigen",true)],
+    ["sounds","Töne","Klang für Ziele, Hinweise und Aktionen", () => check("Töne aktivieren",true) + check("Ton beim Erreichen eines Ziels",true) + check("Ton für neue Hinweise",true) + '<div class="bar"><button id="sample-tone" type="button">Beispielton abspielen</button></div>'],
+    ["setup","Bedienung & Extras","Sprache, Controller und Erweiterungen", () => select("Sprache",["Deutsch","English"]) + check("Controller aktivieren",false)],
+    ["help","Profile & Hilfe","Charakterprofile und Informationen", () => select("Beispielprofil",["Druide","Hexenmeister","Krieger"]) + '<p class="sub">Alles auf dieser Seite läuft lokal im Browser. Das WoW-Profil wird dabei nicht verändert.</p>']
+  ];
+  const glyph = (key) => '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + icons[key] + '"/></svg>';
+  const check = (label, checked) => '<label class="line">' + label + '<input data-choice="' + label + '" type="checkbox"' + (state.choices[label] ?? checked ? " checked" : "") + '></label>';
+  const select = (label, choices) => '<label class="line">' + label + '<select data-choice="' + label + '">' +
+    choices.map((name,i) => '<option' + ((state.choices[label] ?? choices[0]) === name ? " selected" : "") + '>' + name + '</option>').join("") + '</select></label>';
+  const groupButtons = () => designs.map(([name],i) =>
+    '<button type="button" data-group="' + i + '" aria-pressed="' + (i===state.group) + '">' + name + '</button>').join("");
+  function appearance() {
+    return '<div class="bar"><button id="gallery-toggle" type="button" aria-expanded="' + state.gallery + '">' +
+      (state.gallery ? 'Galerie schließen' : 'Design wählen') + '</button><span class="sub" id="picked"></span></div>' +
+      '<div class="segments" id="groups" aria-label="Design-Gruppen"' + (state.gallery?"":" hidden") + '></div><div class="gallery" id="gallery"' +
+      (state.gallery?"":" hidden") + '></div><h3 class="label">Fenster gestalten</h3><div class="tabs" aria-label="Fenster wählen">' +
+      windows.map(([,name],i) => '<button type="button" data-window="' + i + '" aria-pressed="' + (i===state.target) + '">' + name + '</button>').join("") +
+      '</div><div id="window-controls"></div><div class="target-preview" id="target-preview"></div>';
+  }
+  function renderGallery(){
+    $("#picked").textContent=state.design[0];
+    $("#groups").innerHTML=groupButtons();
+    $("#gallery").innerHTML=designs[state.group][1].map(([name,accent,bg],i) =>
+      '<button class="design" type="button" aria-pressed="' + (name===state.design[0]) + '" data-design="' + i +
+      '"><span class="swatch" style="--art:' + accent + ';--card:' + bg + '" aria-hidden="true"><i></i><i></i></span>' + name + '</button>').join("");
+  }
+  function paintCard(card,windowIndex) {
+    const [key,name,sample] = windows[windowIndex];
+    const custom = state.colors[key] || {};
+    card.style.setProperty("--color",custom.color || state.design[1]);
+    card.style.setProperty("--opacity",custom.opacity ?? 92);
+    card.dataset.clear = key === "tracker";
+    card.innerHTML="<strong>"+name+"</strong><span>"+sample+"</span>";
+  }
+  function paint(){
+    const settings = state.colors.options || {};
+    stage.style.setProperty("--accent",settings.color || state.design[1]);
+    stage.style.setProperty("--panel","color-mix(in srgb,"+state.design[2]+" "+(settings.opacity ?? 87)+"%,transparent)");
+    $("#skin-label").textContent="Design · "+state.design[0];
+    $("#picked").textContent=state.design[0];
+    paintCard($("#target-preview"),state.target);
+    paintCard($("#side-preview"),1);
+    gamePreview.style.setProperty("--game-accent",state.design[1]);
+    gamePreview.style.setProperty("--game-surface",state.design[2]);
+    for (const [prefix,key] of [["guide","guide"],["tracker","tracker"],["panel","popup"],["map","dungeon"]]) {
+      const saved=state.colors[key] || {};
+      gamePreview.style.setProperty("--game-"+prefix+"-accent",saved.color || state.design[1]);
+      gamePreview.style.setProperty("--game-"+prefix+"-opacity",(saved.opacity ?? 94)+"%");
+    }
+  }
+  function windowControls() {
+    const [key] = windows[state.target];
+    const custom = state.colors[key] || {};
+    const value = custom.opacity ?? 92;
+    $("#window-controls").innerHTML='<div class="line"><label for="window-color">Akzentfarbe</label><div class="control"><input type="color" id="window-color" value="' +
+      (custom.color || state.design[1]) + '"></div></div>' +
+      (key === "tracker" ? '<p class="sub">Aktive Quests behalten ihren transparenten Hintergrund.</p>' :
+      '<div class="line"><label for="window-opacity">Hintergrund sichtbar</label><div class="control"><input type="range" min="0" max="100" value="' + value +
+      '" id="window-opacity"><output for="window-opacity">' + value + ' %</output></div></div>') +
+      '<div class="bar"><button type="button" id="default-color"' + (custom.color || custom.opacity!==undefined ? "" : " disabled") +
+      '>Standard wiederherstellen</button></div>';
+    for (const button of content.querySelectorAll("[data-window]")) button.setAttribute("aria-pressed", Number(button.dataset.window) === state.target);
+    paint();
+  }
+  function render(){
+    content.innerHTML = topics.map(([key,title,description,view]) =>
+      '<details data-topic="' + key + '"' + (key==="look" ? " open" : "") + '><summary><span class="symbol">' + glyph(key) +
+      '</span><span><strong>' + title + '</strong><span class="sub">' + description + '</span></span></summary><div class="inside">' + view() +
+      '</div></details>').join("") + '<p id="empty" class="sub" hidden>Keine passenden Einstellungen.</p>';
+    renderGallery();
+    windowControls();
+  }
+  function remember(key,value) {
+    const [windowKey] = windows[state.target];
+    state.colors[windowKey] ||= {};
+    state.colors[windowKey][key] = value;
+  }
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.group) {
+      state.group = Number(button.dataset.group);
+      renderGallery();
+      content.querySelector('[data-group="' + state.group + '"]').focus();
+    } else if (button.dataset.design) {
+      state.design = designs[state.group][1][Number(button.dataset.design)];
+      const designIndex = button.dataset.design;
+      renderGallery();
+      windowControls();
+      content.querySelector('[data-design="' + designIndex + '"]').focus();
+    } else if (button.dataset.window) {
+      state.target = Number(button.dataset.window);
+      windowControls();
+    } else if (button.dataset.previewMode) {
+      state.view = button.dataset.previewMode;
+      viewport();
+    } else if (button.dataset.resolution) {
+      state.resolution = button.dataset.resolution;
+      viewport();
+    } else if (button.id === "offhand") {
+      state.offhand = !state.offhand;
+      viewport();
+    } else if (button.id === "gallery-toggle") {
+      state.gallery = !state.gallery;
+      button.textContent = state.gallery ? "Galerie schließen" : "Design wählen";
+      button.setAttribute("aria-expanded",state.gallery);
+      $("#groups").hidden = $("#gallery").hidden = !state.gallery;
+    } else if (button.id === "default-color") {
+      delete state.colors[windows[state.target][0]];
+      windowControls();
+      $("#window-color").focus();
+    } else if (button.id === "open" || button.id === "close") {
+      $("#menu").hidden = button.id === "close";
+      $("#open").hidden = button.id === "open";
+      $(button.id === "close" ? "#open" : "#search").focus();
+    } else if (button.id === "reset") {
+      state = fresh();
+      window.RoutyGame?.reset();
+      window.RoutyGameLayout?.resetAll();
+      viewport();
+      $("#search").value = "";
+      render();
+      $("#feedback").textContent = "Die Vorschau wurde zurückgesetzt.";
+    } else if (button.id === "sample-tone") {
+      const audio = new AudioContext();
+      const tone = audio.createOscillator(), gain = audio.createGain();
+      tone.frequency.value=523.25;
+      gain.gain.value=.12;
+      gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.24);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(); tone.stop(audio.currentTime+.25);
+      tone.onended=()=>audio.close();
+    }
+    save();
+  });
+  content.addEventListener("input", (event) => {
+    const control=event.target;
+    if (control.id === "window-color") {
+      remember("color",control.value);
+      $("#default-color").disabled=false;
+      paint();
+    } else if (control.id === "window-opacity") {
+      remember("opacity",Number(control.value));
+      $("#default-color").disabled=false;
+      control.nextElementSibling.textContent=control.value+" %";
+      paint();
+    } else if (control.dataset.choice) {
+      state.choices[control.dataset.choice] = control.type === "checkbox" ? control.checked : control.value;
+    }
+    save();
+  });
+  $("#search").addEventListener("input",(event)=>{
+    const query=event.target.value.trim().toLocaleLowerCase("de");
+    let matches=0;
+    for(const drawer of content.querySelectorAll("details")){
+      drawer.hidden=!drawer.textContent.toLocaleLowerCase("de").includes(query);
+      if(!drawer.hidden){matches++; if(query)drawer.open=true;}
+    }
+    $("#empty").hidden=matches>0;
+  });
+  gamePreview.addEventListener("routy:settings",()=>{
+    state.view="settings";
+    $("#menu").hidden=false;
+    $("#open").hidden=true;
+    viewport();
+    save();
+    $("#search").focus();
+  });
+  viewport();
+  render();
+</script>
+</body>
+</html>

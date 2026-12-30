@@ -53,7 +53,7 @@
   inset: 0;
   background:
     linear-gradient(180deg, #13232643 0%, #14201b10 54%, #100e0cd9 100%),
-    url("landscape.jpg") center 48% / cover no-repeat,
+    url("landscape-dusk.jpg") center 48% / cover no-repeat,
     radial-gradient(ellipse at 42% 33%, #68847c 0%, #3b5653 32%, #283b3a 59%, #131819 94%);
   content: "";
 }
@@ -479,6 +479,19 @@
   font-size: .85em;
 }
 
+.game-demo-bar {
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border-top: 1px solid #ffffff25;
+  background: #192323;
+}
+
+.game-demo-bar button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
 .game-panel {
   --game-card-accent: var(--game-panel-accent, var(--game-accent));
   position: absolute;
@@ -544,6 +557,55 @@
 .game-panel-body ul {
   margin: 2px 0;
   padding-left: 18px;
+}
+
+.game-demo-context,
+.game-share-quest span,
+#game-quest-share-status {
+  color: var(--game-muted);
+}
+
+.game-share-quest {
+  font-size: 15px;
+}
+
+.game-share-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.game-share-actions button:not(:disabled) {
+  border-color: color-mix(in srgb, var(--game-card-accent) 60%, #28322e);
+  color: var(--game-card-accent);
+}
+
+.game-quest-demo-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.game-quest-demo-log ul {
+  flex: 1 1 120px;
+  padding: 0;
+  list-style: none;
+}
+
+.game-quest-demo-log [aria-current="true"] {
+  padding: 7px 8px;
+  border-left: 2px solid var(--game-card-accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--game-card-accent) 14%, transparent);
+  color: var(--game-card-accent);
+}
+
+.game-quest-demo-detail {
+  display: grid;
+  flex: 2 1 175px;
+  gap: 6px;
 }
 
 .game-panel-filters,

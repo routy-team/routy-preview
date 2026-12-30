@@ -34,6 +34,7 @@
       plan: "Bis 240 · Magiestoffverband herstellen", materials: ["Magiestoff"]
     }
   };
+  const shareDemoQuest = "Rote Seidenbandanas";
   const mapPaths = {
     quest: "M134 98 151 81 126 65 91 49 61 19",
     marsh: "M134 98 151 81 126 65 91 49",
@@ -138,7 +139,10 @@
     }
 
     function closePanel(restoreFocus = true) {
-      if (panel) panel.hidden = true;
+      if (panel) {
+        panel.hidden = true;
+        delete panel.dataset.gamePanelKind;
+      }
       state.panel = undefined;
       state.choosing = false;
       const opener = panelOpener;
@@ -148,9 +152,10 @@
 
     function openPanel(kind, title, body, opener) {
       if (!panel || !panelTitle || !panelBody) return;
-      if (panel.hidden) panelOpener = opener;
+      if (opener) panelOpener = opener;
       state.panel = kind;
       state.choosing = kind === "waypoint";
+      panel.dataset.gamePanelKind = kind;
       panelTitle.textContent = title;
       panelBody.innerHTML = body;
       panel.hidden = false;
@@ -267,6 +272,31 @@
       updateSearch();
     }
 
+    function showQuestShareDemo(opener) {
+      openPanel("quest-share", "Dungeonquest teilen?",
+        '<p class="game-demo-context">Vorschau · Die Todesminen · Gruppe</p>' +
+        '<p class="game-share-quest"><strong>„' + shareDemoQuest + '“</strong> <span>(1 von 1)</span></p>' +
+        '<p>Wähle die Quest bei Bedarf im Blizzard-Questlog aus und klicke dann auf „Quest teilen“.</p>' +
+        '<div class="game-share-actions">' + makeButton("Im Questlog öffnen", "quest-share-log") + "</div>", opener);
+    }
+
+    function showQuestShareLog() {
+      openPanel("quest-log", "Blizzard-Questlog",
+        '<p class="game-demo-context">Simuliertes Questlog · Die Todesminen</p>' +
+        '<div class="game-quest-demo-log"><ul aria-label="Angenommene Quests">' +
+        '<li aria-current="true">' + shareDemoQuest + '</li></ul>' +
+        '<div class="game-quest-demo-detail"><h3>' + shareDemoQuest + '</h3>' +
+        '<p>Angenommen · Mit der Gruppe teilbar</p>' +
+        '<div class="game-share-actions">' + makeButton("Quest teilen", "quest-share-send") + '</div>' +
+        '<p id="game-quest-share-status" role="status">Die Vorschau simuliert das Teilen.</p></div></div>');
+    }
+
+    function simulateQuestShare(button) {
+      button.disabled = true;
+      button.textContent = "Geteilt (Demo)";
+      write("#game-quest-share-status", "Im Beispiel wurde „" + shareDemoQuest + "“ mit der Gruppe geteilt.");
+    }
+
     function reset() {
       stopMoving();
       state = { quest: 0, meters: quests[0].meters, showQuests: true, paused: false, choosing: false };
@@ -294,6 +324,9 @@
           break;
         case "dungeons": showDungeons(button); break;
         case "professions": showProfessions(button); break;
+        case "quest-share-demo": showQuestShareDemo(button); break;
+        case "quest-share-log": showQuestShareLog(); break;
+        case "quest-share-send": simulateQuestShare(button); break;
         case "waypoint":
           if (state.choosing) { closePanel(); render(); } else showWaypoint(button);
           break;
@@ -338,6 +371,9 @@
 
     instance = { root, reset };
     reset();
+    if (!root.hidden && new URLSearchParams(location.search).get("demo") === "questteilen") {
+      showQuestShareDemo(find("[data-game-action='quest-share-demo']"));
+    }
   }
 
   window.RoutyGame = { init, reset: () => instance?.reset() };
